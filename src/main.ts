@@ -205,6 +205,7 @@ export async function main(audio: Mixer) {
     pitch = T.MathUtils.clamp(pitch - dy * 0.002, -1.5, 1.5)
   }
   function clear() {
+    town.gun.close()
     art.interrupt()
     if (!portals.active && (portals.pending || portals.anchor)) audio.cue('fold', 0.38, 1.18)
     portals.close()
@@ -256,6 +257,10 @@ export async function main(audio: Mixer) {
       return
     }
     if (!e.repeat && e.code === 'KeyR') clear()
+    if (!e.repeat && e.code === 'KeyQ' && room === 'garage') {
+      audio.cue('draw', 0.3, 1.25)
+      tell(town.gun.cycle(), 3)
+    }
     if (!e.repeat && e.code === 'KeyL') light()
     if (!e.repeat && e.code === 'KeyF') audio.cue('draw', 0.13, 1.14)
     if (!e.repeat && e.code === 'KeyE') use()
@@ -301,6 +306,14 @@ export async function main(audio: Mixer) {
     art.interrupt()
     if (!art.equipment.portalReady) {
       if (button === 'left') art.equipment.press(time)
+      return
+    }
+    if (room === 'garage' && town.gun.mode > 0) {
+      const issue = town.gun.fire(curr, yaw, time)
+      if (issue) return reject(issue)
+      audio.cue('launch', 0.62, 1 + Math.random() * 0.08)
+      art.trigger(time)
+      tell('Portal to ' + town.gun.label + ' open. Walk through it (R closes it).', 3.5)
       return
     }
     const site = aimAt()

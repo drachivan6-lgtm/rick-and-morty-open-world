@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Cue } from './audio'
 import { buildDimensions } from './dimension-build'
 import { buildTown } from './town-build'
-import { crystalsPerDimension, dimensionAt, dimensions, homeArrival, pickleStatue, portalRing, seedCount, town } from './town-plan'
+import { crystalsPerDimension, dimensionAt, dimensions, homeArrival, pickleStatue, playBounds, portalRing, seedCount, town, townSolids } from './town-plan'
 
 type Hooks = { tell: (message: string, seconds?: number) => void; cue: (name: Cue, volume: number, rate?: number) => void }
 type Point = { x: number; y: number; z: number }
@@ -99,7 +99,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
   // ---- Portals ------------------------------------------------------------------
   // `n` points to the side a player walks in from. Crossing the plane in the ring's
   // opening takes the warp.
-  type Portal = { x: number; z: number; nx: number; nz: number; hint: string; warp: Warp }
+  type Portal = { x: number; z: number; nx: number; nz: number; hint: string; warp: Warp; off?: boolean }
   const portals: Portal[] = []
   const frameMaterial = new T.MeshBasicMaterial({ color: '#46534a' })
   function ring(x: number, z: number, yaw: number, tint: [number, number, number] | null, title: string, titleColor: string) {
@@ -128,6 +128,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
     sign.position.set(0, 2.55, 0)
     group.add(sign)
     dynamic.add(group)
+    return group
   }
 
   ring(portalRing.x, portalRing.z, portalRing.yaw, null, 'Home', '#8dff6b')
@@ -159,6 +160,73 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
       warp: { x: d.entry.x, z: d.entry.z + 3.2, yaw: Math.PI, message: 'Back in town.' },
     })
   })
+  // ---- Portal gun: a free-standing portal wherever the player stands -------------
+  const modes = [
+    { name: 'Lab (walls)', warp: undefined as Warp | undefined, tint: [0.4, 1, 0.3] as [number, number, number] },
+    ...dimensions.map((d) => ({
+      name: d.name,
+      warp: { x: d.spawn.x, z: d.spawn.z, yaw: 0, message: d.name + '. ' + d.line } as Warp,
+      tint: d.tint,
+    })),
+    { name: 'Town plaza', warp: { x: 98, z: 38.5, yaw: Math.PI, message: 'Back in the plaza.' } as Warp, tint: [0.4, 1, 0.3] as [number, number, number] },
+  ]
+  let mode = 0
+  const gunRing = ring(0, 0, 0, [1, 1, 1], '', '#fff')
+  gunRing.remove(gunRing.children[gunRing.children.length - 1])
+  gunRing.visible = false
+  const gunPortal: Portal = { x: 0, z: 0, nx: 0, nz: 1, hint: 'E · Step through the gun portal', warp: modes[1].warp!, off: true }
+  portals.push(gunPortal)
+  let gunUntil = 0
+  const gun = {
+    get mode() {
+      return mode
+    },
+    get label() {
+      return modes[mode].name
+    },
+    cycle() {
+      mode = (mode + 1) % modes.length
+      return mode === 0 ? 'Portal gun: lab portals on walls' : 'Portal gun set to ' + modes[mode].name + '. Click to open a portal.'
+    },
+    // Opens the portal a few metres ahead of the player, facing them.
+    fire(player: Point, yaw: number, time: number): string | undefined {
+      const here = dimensionAt(player.x, player.z)
+      if (here < 0 && player.z < 8 && Math.abs(player.x) < 45) return 'Step outside first'
+      const fx = -Math.sin(yaw)
+      const fz = -Math.cos(yaw)
+      const room = playBounds(player.x, player.z)
+      for (const reach of [3.6, 2.8, 2.2]) {
+        const x = player.x + fx * reach
+        const z = player.z + fz * reach
+        if (x < room.west + 2 || x > room.east - 2 || z < room.north + 2 || z > room.south - 2) continue
+        if (townSolids.some((o) => Math.abs(x - o[0]) < o[3] / 2 + 1.6 && Math.abs(z - o[2]) < o[5] / 2 + 1.6)) continue
+        const m = modes[mode]
+        gunPortal.x = x
+        gunPortal.z = z
+        gunPortal.nx = -fx
+        gunPortal.nz = -fz
+        gunPortal.warp = m.warp!
+        gunPortal.off = false
+        gunRing.position.set(x, 1.75, z)
+        gunRing.rotation.y = Math.atan2(-fx, -fz)
+        const swirlMaterial = (gunRing.children[2] as T.Mesh).material as T.ShaderMaterial
+        swirlMaterial.uniforms.tint.value.set(...m.tint)
+        swirlMaterial.uniforms.recolor.value = mode === 0 || mode === modes.length - 1 ? 0 : 0.88
+        ;((gunRing.children[1] as T.Mesh).material as T.MeshBasicMaterial).color.setRGB(...m.tint)
+        gunRing.visible = true
+        gunUntil = time + 90
+        return undefined
+      }
+      return 'No room for a portal here'
+    },
+    close() {
+      gunPortal.off = true
+      gunRing.visible = false
+    },
+    expire(time: number) {
+      if (!gunPortal.off && time > gunUntil) gun.close()
+    },
+  }
   const sides = portals.map(() => 0)
 
   // ---- Collectibles -------------------------------------------------------------
@@ -448,7 +516,12 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
       }
       // Walking through a ring from its open side takes the warp.
       let result: Warp | undefined
+      gun.expire(time)
       for (const [i, p] of portals.entries()) {
+        if (p.off) {
+          sides[i] = 0
+          continue
+        }
         const dx = player.x - p.x
         const dz = player.z - p.z
         const along = dx * p.nx + dz * p.nz
@@ -464,7 +537,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
       return result
     },
     hint(player: Point) {
-      for (const p of portals) if (near(player, p, 3.4)) return p.hint
+      for (const p of portals) if (!p.off && near(player, p, 3.4)) return p.hint
       if (near(player, rushStart, 3.2)) return rush.on ? 'E · Stop the rush' : 'E · Start Rick’s Rush' + (best ? ` (record ${best.toFixed(1)} s)` : '')
       const egg = atEgg(player)
       if (egg >= 0) return 'E · ' + eggs[egg].name + (eggsFound.has(egg) ? '' : ' (new!)')
@@ -473,7 +546,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
       return ''
     },
     use(player: Point, time: number): Warp | 'info' | false {
-      for (const p of portals) if (near(player, p, 3.4)) return p.warp
+      for (const p of portals) if (!p.off && near(player, p, 3.4)) return p.warp
       if (near(player, rushStart, 3.2)) {
         if (rush.on) {
           endRush()
@@ -504,6 +577,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
       }
       return false
     },
+    gun,
     arrival: homeArrival,
     reset() {
       seedsFound.clear()
