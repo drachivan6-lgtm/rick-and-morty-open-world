@@ -89,13 +89,13 @@ export function poseViewModel(
 export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room, Motion>) {
   const { garage } = scenes
   const loader = new GLTFLoader()
-  const model = async (name: string) => (await loader.loadAsync('/models/' + name + '.glb')).scene
+  const model = async (name: string) => (await loader.loadAsync('models/' + name + '.glb')).scene
   const [rig, mug, actor, hand, atlas, boxHands] = await Promise.all([
     model('portal-gun'),
     model('mug'),
     model('morty'),
     model('left-hand'),
-    new T.TextureLoader().loadAsync('/artwork/xp20.webp'),
+    new T.TextureLoader().loadAsync('artwork/xp20.webp'),
     model('box-hands'),
   ])
   finishModels([rig, mug, actor])

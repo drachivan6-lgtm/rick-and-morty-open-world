@@ -270,7 +270,7 @@ export function passage(scene: T.Scene) {
   scene.add(room)
   const k = kit(room)
   const { box } = k
-  const map = new T.TextureLoader().load('/artwork/bedrock.webp')
+  const map = new T.TextureLoader().load('artwork/bedrock.webp')
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   box(2, 3.64, -10.5, 1.655, 0.76, 6, iron)

@@ -3,7 +3,7 @@ import { kit, mount } from './lab-kit'
 
 export function controlArt(room: T.Group, loader: Pick<T.TextureLoader, 'load'>) {
   function print(name: string, tint = '#ffffff') {
-    const map = loader.load('/artwork/control-' + name + '.webp')
+    const map = loader.load('artwork/control-' + name + '.webp')
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return new T.MeshBasicMaterial({ map, color: tint })

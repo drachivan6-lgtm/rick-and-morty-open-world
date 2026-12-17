@@ -9,7 +9,7 @@ const brass = '#c18b43', iron = '#202f39', leather = '#855038'
 // windows between the taped studies and the smaller folded seed packets.
 export function greenhouseArt(room: T.Group, shelf: T.Group, loader: Pick<T.TextureLoader, 'load'>) {
   function print(name: string, tint: string) {
-    const map = loader.load('/artwork/botany-' + name + '.webp')
+    const map = loader.load('artwork/botany-' + name + '.webp')
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return new T.MeshBasicMaterial({ map, color: tint })

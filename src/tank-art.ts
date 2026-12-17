@@ -5,7 +5,7 @@ import { sampler } from './underground-plan'
 
 export function tankArt(room: T.Group, loader: Pick<T.TextureLoader, 'load'>) {
   function print(name: string) {
-    const map = loader.load('/artwork/tank-' + name + '.webp')
+    const map = loader.load('artwork/tank-' + name + '.webp')
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return map

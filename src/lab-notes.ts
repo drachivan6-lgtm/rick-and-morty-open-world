@@ -6,7 +6,7 @@ import { texture } from './workshop'
 const brass = '#bd9256', slate = '#303d49'
 
 export function fieldBook() {
-  const sheets = new T.TextureLoader().load('/artwork/lab-field-notes.webp')
+  const sheets = new T.TextureLoader().load('artwork/lab-field-notes.webp')
   sheets.colorSpace = T.SRGBColorSpace
   sheets.anisotropy = 8
   const labels = ['IRIS – 07', 'BATCH 3', 'A-12', 'P-05', 'DO NOT FEED', 'NO. 6', 'B-14', 'COOLANT',

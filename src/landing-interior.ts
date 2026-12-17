@@ -62,7 +62,7 @@ function scope(parent: T.Group) {
   k.finish()
 
   // Slightly bowed phosphor screen with one broad reflection in the glass.
-  const map = new T.TextureLoader().load('/artwork/landing-scope.webp')
+  const map = new T.TextureLoader().load('artwork/landing-scope.webp')
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   const lens = new T.PlaneGeometry(2.758, 1.21, 36, 12)

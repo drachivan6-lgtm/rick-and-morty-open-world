@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Box3, Group, InstancedMesh, Mesh, Scene, Texture, Vector3 } from 'three'
@@ -365,7 +365,7 @@ test('the tank lab has freestanding equipment and a tether that follows the prob
     scene.traverse(obj => {
       if (obj instanceof Mesh && obj.material.map) prints.push(obj.material.map.name)
     })
-    assert.deepEqual(prints.sort(), ['decal', 'mat', 'scope'].map(name => '/artwork/tank-' + name + '.webp'))
+    assert.deepEqual(prints.sort(), ['decal', 'mat', 'scope'].map(name => 'artwork/tank-' + name + '.webp'))
     assert.ok(bounds('Sampling mat').max.y < 0.02)
     assert.ok(bounds('Sample bath').containsBox(bounds('Bell plankton')))
     const plankton = bounds('Bell plankton')

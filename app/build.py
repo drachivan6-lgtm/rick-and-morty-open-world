@@ -1,16 +1,16 @@
-﻿"""Builds "The Garage.exe": one file with the built game (dist/) inside.
+﻿"""Builds "The Garage.exe": one file with the built game (docs/) inside.
 Run `npm run build` first, then `python app/build.py`."""
 import pathlib, subprocess, sys, tempfile, zipfile
 
 APP = pathlib.Path(__file__).resolve().parent
 ROOT = APP.parent
-DIST = ROOT / "dist"
+DIST = ROOT / "docs"
 CSC = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 
 def main():
     if not (DIST / "index.html").exists():
-        sys.exit("dist/ is missing: run `npm run build` first.")
+        sys.exit("docs/ is missing: run `npm run build` first.")
     out = ROOT / "The Garage.exe"
     dlls = APP / "webview2"
     core, forms = dlls / "Microsoft.Web.WebView2.Core.dll", dlls / "Microsoft.Web.WebView2.WinForms.dll"
@@ -37,3 +37,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

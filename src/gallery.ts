@@ -45,7 +45,7 @@ export async function loadGallery() {
   await Promise.all(
     Object.entries(sheets).map(async ([name, names]) => {
       const sheet = new Image()
-      sheet.src = `/artwork/${name}.webp`
+      sheet.src = `artwork/${name}.webp`
       await sheet.decode()
       if (names.length === 1) {
         prints[names[0]] = (c) => c.drawImage(sheet, 0, 0, 100, 125)

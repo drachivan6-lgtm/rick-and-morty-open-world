@@ -10,7 +10,7 @@ const nickel = '#a4bbaf', ivory = '#e6d9ac', brass = '#bd8447', half = Math.PI /
 // Keep the original atlas quadrant on a bowed screen. The luminous sweep
 // shares its height with the ring around the specimen, even when paused.
 function phosphor(parent: T.Group, x: number, y: number) {
-  const map = new T.TextureLoader().load('/artwork/lab-biotech.webp')
+  const map = new T.TextureLoader().load('artwork/lab-biotech.webp')
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   map.offset.set(0.006, 0.006)

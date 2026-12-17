@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Garage</title>
+    <meta name="description" content="Explore the Smith house with Morty and open a portal to the underground lab in this unofficial first-person Rick and Morty fan game." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Garage" />
+    <meta property="og:description" content="Explore the Smith house with Morty and open a portal to the underground lab in this unofficial first-person Rick and Morty fan game." />
+    <meta property="og:url" content="/" />
+    <meta property="og:image" content="./assets/og-Ct70H2Qg.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Garage — a glowing green portal pulls loose papers off a workbench covered in lab glassware." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="./assets/og-Ct70H2Qg.jpg" />
+    <meta name="twitter:image:alt" content="The Garage — a glowing green portal pulls loose papers off a workbench covered in lab glassware." />
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-BvzP9h9o.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CN8qfSXh.css">
+  </head>
+  <body>
+    <canvas id="view" aria-label="The Smith house and surrounding street"></canvas>
+    <div id="aim" hidden></div>
+    <div id="notice" hidden></div>
+    <main inert aria-hidden="true">
+      <div class="build"><i></i> EARTH <span>/</span> SMITH RESIDENCE</div>
+      <div class="volume">
+        <label>
+          <input id="sound-toggle" type="checkbox" role="switch" aria-label="Sound" checked />
+          <kbd>M</kbd> <span>Sound</span>
+        </label>
+        <input id="volume" type="range" min="0" max="100" value="80" aria-label="Sound volume" />
+        <output id="volume-label" for="volume">80%</output>
+      </div>
+      <div class="panel">
+        <section>
+          <h1>THE GARAGE</h1>
+          <p class="touch-help">Drag the stick to move. Push it to the edge to sprint. Swipe to look around.</p>
+          <div class="actions">
+            <button disabled>
+              <span>Enter garage</span>
+              <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M1 11h22M14 2l9 9-9 9" />
+              </svg>
+            </button>
+            <a href="https://github.com/k9p5/rick-and-morty-game" target="_blank" rel="noopener noreferrer">
+              Source on GitHub
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M2 12 12 2M3 2h9v9" />
+              </svg>
+            </a>
+          </div>
+          <div id="error" role="alert"></div>
+        </section>
+        <aside>
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+          <div><kbd>Mouse</kbd> Look</div>
+          <div><kbd>Shift</kbd> Sprint</div>
+          <div><kbd>Space</kbd> Jump</div>
+          <div><kbd>Wheel</kbd> Switch item</div>
+          <div><kbd>LMB</kbd> Portal / box button</div>
+          <div><kbd>RMB</kbd> Local link</div>
+          <div><kbd>R</kbd> Clear portals</div>
+          <div><kbd>F + scroll</kbd> Inspect</div>
+          <div><kbd>Esc</kbd> Pause</div>
+        </aside>
+      </div>
+    </main>
+    <div id="touch-controls" hidden>
+      <div class="tools">
+        <button data-action="pause" aria-label="Pause">
+          <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button data-action="sound" aria-label="Sound">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/>
+            <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+        <button data-action="light" aria-label="Change lighting">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+      </div>
+      <div class="items">
+        <button data-action="clear">Clear</button>
+        <button data-action="inspect" aria-pressed="false">Inspect</button>
+        <button data-action="item" aria-label="Switch item">
+          <svg viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>Item
+        </button>
+      </div>
+      <div id="stick" aria-label="Move">
+        <svg viewBox="0 0 24 24"><path d="m6 12 6-5 6 5m-12 5 6-5 6 5"/></svg>
+        <div></div>
+      </div>
+      <div class="abilities">
+        <button data-action="link">Link</button>
+        <button data-action="primary">Portal</button>
+        <button data-action="use">Use</button>
+        <button data-action="jump">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m-6 6 6-6 6 6M5 20h14"/></svg>Jump
+        </button>
+      </div>
+    </div>
+    <pre hidden></pre>
+    <div id="loading" role="status">
+      <img class="sunset" src="./loading/sunset.webp" alt="" />
+      <img class="marina" src="./loading/marina.webp" alt="" />
+      <img class="motel" src="./loading/motel.webp" alt="" />
+      <div class="wordmark" aria-hidden="true"><span>THE</span>GARAGE</div>
+      <div class="loading-label">
+        Loading
+        <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+          <path d="M37 20A17 17 0 0 1 4 26C11 40 33 36 33 20a13 13 0 0 0-22-9C19 0 37 6 37 20Z"/>
+          <path d="M3 20A17 17 0 0 1 26 4C13 1 1 18 12 27c6 5 16 2 17-6-1 16-26 15-26-1Z"/>
+          <path d="M12 20c0-10 15-10 15-1 0 6-9 7-9 1 2 4 7 0 4-2-4-4-11 5 0 9-5 1-10-2-10-7Z"/>
+          <circle cx="33" cy="5" r="1.7"/><circle cx="5" cy="32" r="1.2"/>
+        </svg>
+      </div>
+    </div>
+    <div id="rotate" role="status">
+      <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="rotate(-45 48 48)">
+          <rect x="30" y="13" width="36" height="70" rx="6"/>
+          <path d="M44 75h8"/>
+        </g>
+        <path d="M8 54a40 40 0 0 0 34 34L32 78m10 10-13 3M88 42A40 40 0 0 0 54 8l10 10M54 8l13-3"/>
+      </svg>
+      <h2>Rotate your device</h2>
+      <p>Turn your screen sideways to play<br/>The Garage in landscape mode.</p>
+    </div>
+  </body>
+</html>

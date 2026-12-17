@@ -116,8 +116,8 @@ export function memoryRoom(scene: T.Scene) {
   room.position.set(archive.x, 0, archive.z)
   scene.add(room)
   const loader = new T.TextureLoader()
-  const details = loader.load('/artwork/memory-reader.webp')
-  const frames = loader.load('/artwork/mind-blowers.webp')
+  const details = loader.load('artwork/memory-reader.webp')
+  const frames = loader.load('artwork/mind-blowers.webp')
   details.colorSpace = frames.colorSpace = T.SRGBColorSpace
   details.anisotropy = frames.anisotropy = 4
   const k = kit(room)

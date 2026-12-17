@@ -113,7 +113,7 @@ export function liftRegulator(station: T.Group, loader: Pick<T.TextureLoader, 'l
   const updateSliders = indicators(panel, k)
   // The printed warning is the only texture on the station.
   k.box(0, 0.518, 0.009, 0.425, 0.433, 0.022, slate)
-  const map = loader.load('/artwork/specimen-lift.webp')
+  const map = loader.load('artwork/specimen-lift.webp')
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   map.offset.set(0.006, 0.009)

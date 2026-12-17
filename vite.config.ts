@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  build: { license: { fileName: 'THIRD-PARTY-NOTICES.md' } },
+  base: './',
+  build: { outDir: 'docs', emptyOutDir: true, license: { fileName: 'THIRD-PARTY-NOTICES.md' } },
   plugins: [
     {
       name: 'social-preview-urls',
