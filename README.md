@@ -60,3 +60,9 @@ This independent fan project has no affiliation with or endorsement from Adult S
 
 The street no longer ends at the block. Walk east or west along Main Street to reach the town: houses, parks, a pond, downtown (Blips and Chitz, Interdimensional Cable, Szechuan Sauce Shack) and Harry Herpson High. Find all 12 Mega Seeds (follow the glow and the compass in the top-right corner; progress is saved in the browser). Step into the swirling portal ring in the plaza, or press E next to it, to return home.
 
+
+### Things to do
+
+- **Other dimensions.** Three portal rings stand at the north edge of the plaza: Citadel of Ricks, Cronenberg World and Gazorpazorp Desert. Walk through (or press E beside one). Each world has 5 Schmeckles to collect and a ring back to town.
+- **Rick's Rush.** Press E at the signpost in the plaza and sprint through the golden rings along the streets within 60 seconds. Your record is saved.
+- **Mega Seeds.** 12 of them in town, with a compass in the top-right corner.

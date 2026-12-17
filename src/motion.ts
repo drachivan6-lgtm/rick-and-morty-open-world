@@ -1,5 +1,5 @@
 import { gallery } from './underground-plan'
-import { townSolids, world } from './town-plan'
+import { playBounds, townSolids } from './town-plan'
 import { chest, flight, treads } from './house-plan'
 import type { Door } from './doors'
 import RAPIER from '@dimforge/rapier3d-compat'
@@ -188,6 +188,7 @@ export class Motion {
     // Ease only the outward part of a step. Moving across the street or
     // turning back stays responsive. The solid boundary also stops jumps.
     if (this.room === 'garage') {
+      const world = playBounds(p.x, p.z)
       if (wanted.x !== 0) {
         const remaining = wanted.x < 0 ? p.x - world.west : world.east - p.x
         if (remaining < 2) wanted.x *= Math.max(0.18, remaining / 2)

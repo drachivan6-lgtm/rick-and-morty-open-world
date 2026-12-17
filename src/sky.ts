@@ -198,6 +198,7 @@ export function daylightSky(scene: T.Scene, sunlight: T.Vector3) {
   clouds.frustumCulled = false
   clouds.renderOrder = -2 // Behind the transparent road horizons.
   scene.add(clouds)
+  scene.userData.skyMeshes = [dome, clouds]
   return (time: number) => {
     drift.value = time * 0.0012
   }

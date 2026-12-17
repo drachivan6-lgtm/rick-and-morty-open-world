@@ -47,3 +47,43 @@ test('the portal ring is clear of solids', () => {
   }
 })
 
+
+import { dimensions, dimensionHalf, crystalsPerDimension, playBounds, dimensionAt } from '../src/town-plan'
+import RAPIER from '@dimforge/rapier3d-compat'
+import { Motion } from '../src/motion'
+
+test('three dimensions, each with five Schmeckles that are free and inside the walls', () => {
+  assert.equal(dimensions.length, 3)
+  for (const d of dimensions) {
+    assert.equal(d.crystals.length, crystalsPerDimension)
+    for (const c of d.crystals) {
+      assert.ok(Math.abs(c.x - d.cx) < dimensionHalf - 3 && Math.abs(c.z - d.cz) < dimensionHalf - 3, d.id)
+      for (const p of d.props) {
+        assert.ok(Math.abs(c.x - p.x) > p.w / 2 + 0.6 || Math.abs(c.z - p.z) > p.d / 2 + 0.6, d.id + ' crystal inside a prop')
+      }
+    }
+    assert.ok(d.props.length >= 8, d.id + ' has scenery')
+  }
+})
+
+test('the way from each dimension spawn to its return ring is clear', () => {
+  for (const d of dimensions) {
+    for (const p of d.props) {
+      const blocks = Math.abs(p.x - d.cx) < p.w / 2 + 0.6 && p.z + p.d / 2 > d.spawn.z - 1 && p.z - p.d / 2 < d.exit.z + 1
+      assert.ok(!blocks, d.id + ' prop on the spawn path')
+    }
+    assert.equal(dimensionAt(d.spawn.x, d.spawn.z), dimensions.indexOf(d))
+    assert.equal(playBounds(d.spawn.x, d.spawn.z).west, d.cx - dimensionHalf)
+  }
+  assert.equal(dimensionAt(0, 0), -1)
+})
+
+test('walls keep the player inside a dimension, and the town does not leak into it', async () => {
+  await RAPIER.init()
+  const d = dimensions[0]
+  const sim = new Motion({ x: d.spawn.x, y: 0, z: d.spawn.z })
+  for (let i = 0; i < 5; i++) sim.step({ right: 0, forward: 0, yaw: 0, sprint: false, jump: false })
+  for (let i = 0; i < 900; i++) sim.step({ right: 1, forward: 0, yaw: 0, sprint: true, jump: i % 90 === 0 })
+  assert.ok(sim.position.x < d.cx + dimensionHalf, 'stopped at the wall: ' + sim.position.x)
+  assert.ok(sim.position.x > d.cx + dimensionHalf - 2)
+})

@@ -16,7 +16,7 @@ import { Motion, dt, eyeOffset } from './motion'
 import type { Mixer } from './audio'
 import { touchControls } from './touch'
 import { Soundscape } from './soundscape'
-import { openWorld } from './town'
+import { openWorld, type Warp } from './town'
 
 const canvas = document.querySelector('canvas')!
 const menu = document.querySelector('main')!
@@ -213,8 +213,8 @@ export async function main(audio: Mixer) {
       if (!lab.use(curr, yaw)) return reject('Face a nearby lab control')
       until = 0
     } else {
-      const action = town.use(curr)
-      if (action === 'home') goHome()
+      const action = town.use(curr, time)
+      if (action && action !== 'info') travel(action)
       else if (!action && !house.use(camera) && !art.inspect(time, camera.position)) {
         const away = camera.position.x < -34 || camera.position.x > 49 || camera.position.z > 18
         reject(away ? 'Nothing to use here' : camera.position.x > 3.4 && camera.position.z < 0
@@ -222,18 +222,17 @@ export async function main(audio: Mixer) {
       }
     }
   }
-  // The portal ring in the plaza drops the player back in the garage.
-  function goHome() {
+  // A portal ring in the town or in another dimension moves the player there.
+  function travel(to: Warp) {
     audio.cue('cross', 0.64, 1.04)
-    worlds.garage.teleport(town.arrival)
+    worlds.garage.teleport({ x: to.x, y: 0, z: to.z })
     curr.copy(worlds.garage.position)
     prev.copy(curr)
-    yaw = 0.88
+    yaw = to.yaw
     pitch = -0.185
     redraw = true
-    tell('Home again. The seeds are still out there.', 3)
+    tell(to.message, 4)
   }
-
   audio.onMute = message => tell(message, 1)
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F3' && !play.disabled) {
@@ -398,7 +397,8 @@ export async function main(audio: Mixer) {
     house.animateJerry(reducedMotion.matches)
     animateLab(lab, time, reducedMotion.matches)
     breeze(time, room === 'garage' ? camera.position : undefined, reducedMotion.matches)
-    if (town.update(time, curr, yaw, playing && room === 'garage', reducedMotion.matches) === 'home') goHome()
+    const warp = town.update(time, curr, yaw, playing && room === 'garage', reducedMotion.matches)
+    if (warp) travel(warp)
     const previous = portals.active
     const opening = portals.pending?.from
     const issue = portals.update(room, curr, time, (view, index) => portalView.preview(camera, view, index))

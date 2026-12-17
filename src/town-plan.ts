@@ -321,3 +321,112 @@ function generate(): Plan {
 export const town = generate()
 export const townSolids = town.solids
 export const seedCount = town.seeds.length
+
+// ---- Other dimensions ---------------------------------------------------------
+// Each one is a walled square far east of town, reached through a portal ring in
+// the plaza. They share the garage scene and its physics, so they cost nothing
+// until the player gets there.
+export const dimensionHalf = 36
+export type DimProp = { shape: 'tower' | 'blob' | 'mesa' | 'spire'; x: number; z: number; w: number; d: number; h: number; color: string; cap: string }
+export type Dimension = {
+  id: string
+  name: string
+  line: string
+  cx: number
+  cz: number
+  sky: string
+  fog: string
+  ground: string
+  tile: string
+  wall: string
+  tint: [number, number, number]
+  entry: { x: number; z: number }
+  spawn: { x: number; z: number }
+  exit: { x: number; z: number }
+  crystals: { x: number; z: number }[]
+  props: DimProp[]
+}
+export const crystalsPerDimension = 5
+const crystalPattern = [[-20, 8], [19, -3], [-8, -14], [10, -26], [-22, -24]]
+
+function makeDimension(i: number, spec: Pick<Dimension, 'id' | 'name' | 'line' | 'sky' | 'fog' | 'ground' | 'tile' | 'wall' | 'tint'>, shapes: DimProp['shape'][], colors: string[], caps: string[]): Dimension {
+  const cx = 500 + 200 * i
+  const cz = 0
+  const random = rng(7000 + i * 131)
+  const flip = i === 1 ? -1 : 1
+  const crystals = crystalPattern.map(([x, z]) => ({ x: cx + x * flip, z: cz + (i === 2 ? -z * 0.6 + 4 : z) }))
+  const props: DimProp[] = []
+  for (let tries = 0; props.length < 16 && tries < 600; tries++) {
+    const shape = shapes[Math.floor(random() * shapes.length)]
+    const w = 3 + random() * 4
+    const d = shape === 'mesa' || shape === 'spire' ? w : 3 + random() * 4
+    const h = shape === 'tower' ? 8 + random() * 16 : shape === 'mesa' ? 3 + random() * 4 : shape === 'spire' ? 6 + random() * 8 : 3 + random() * 3
+    const x = cx + (random() * 2 - 1) * (dimensionHalf - 5)
+    const z = cz + (random() * 2 - 1) * (dimensionHalf - 5)
+    const r = Math.max(w, d) / 2 + 2.5
+    if (crystals.some((c) => Math.hypot(c.x - x, c.z - z) < r + 2)) continue
+    if (Math.abs(x - cx) < r + 3 && z > cz + 12) continue
+    if (props.some((p) => Math.hypot(p.x - x, p.z - z) < r + Math.max(p.w, p.d) / 2)) continue
+    const k = Math.floor(random() * colors.length)
+    props.push({ shape, x, z, w, d, h, color: colors[k], cap: caps[k % caps.length] })
+  }
+  return {
+    ...spec,
+    cx,
+    cz,
+    entry: { x: 92 + 12 * i, z: 34.2 },
+    spawn: { x: cx, z: cz + 29 },
+    exit: { x: cx, z: cz + 33 },
+    crystals,
+    props,
+  }
+}
+
+export const dimensions: Dimension[] = [
+  makeDimension(
+    0,
+    { id: 'citadel', name: 'Citadel of Ricks', line: 'Every Rick here is the Rickest Rick. None of them will meet your eyes.', sky: '#0b2230', fog: '#1d4a5c', ground: '#43515c', tile: '#4d5e6a', wall: '#26323b', tint: [0.3, 0.9, 1] },
+    ['tower', 'tower', 'tower'],
+    ['#6f8794', '#8aa3b0', '#5b7380'],
+    ['#4fe3ff', '#8dffe9'],
+  ),
+  makeDimension(
+    1,
+    { id: 'cronenberg', name: 'Cronenberg World', line: 'Everything here used to be a person. Do not make eye contact with the lamp posts.', sky: '#33141f', fog: '#6a3340', ground: '#7d5558', tile: '#8c6064', wall: '#4a2a30', tint: [1, 0.35, 0.6] },
+    ['blob', 'blob', 'spire'],
+    ['#d98a8a', '#c26a73', '#a8584f', '#e0a17e'],
+    ['#ffe2cf'],
+  ),
+  makeDimension(
+    2,
+    { id: 'gazorpazorp', name: 'Gazorpazorp Desert', line: 'The wind here sounds like a very patient insult.', sky: '#e8a566', fog: '#dc9560', ground: '#c9774b', tile: '#d28555', wall: '#8f4a32', tint: [1, 0.6, 0.15] },
+    ['mesa', 'mesa', 'spire'],
+    ['#a8543a', '#b9653f', '#9c4a6e'],
+    ['#f2c27c', '#ff8fd0'],
+  ),
+]
+
+// Walls round each square. They are invisible solids, the dressing is drawn separately.
+for (const d of dimensions) {
+  const s = dimensionHalf
+  townSolids.push(
+    [d.cx, 3, d.cz - s - 0.1, 2 * s, 6, 0.2, 'dimension edge'],
+    [d.cx, 3, d.cz + s + 0.1, 2 * s, 6, 0.2, 'dimension edge'],
+    [d.cx - s - 0.1, 3, d.cz, 0.2, 6, 2 * s, 'dimension edge'],
+    [d.cx + s + 0.1, 3, d.cz, 0.2, 6, 2 * s, 'dimension edge'],
+  )
+  for (const p of d.props) townSolids.push([p.x, p.h / 2, p.z, p.w * 0.9, p.h, p.d * 0.9, 'dimension prop'])
+}
+
+// The play area that contains a point: a dimension, or the town.
+export function playBounds(x: number, z: number) {
+  for (const d of dimensions) {
+    if (Math.abs(x - d.cx) <= dimensionHalf + 2 && Math.abs(z - d.cz) <= dimensionHalf + 2) {
+      return { west: d.cx - dimensionHalf, east: d.cx + dimensionHalf, north: d.cz - dimensionHalf, south: d.cz + dimensionHalf }
+    }
+  }
+  return world
+}
+export function dimensionAt(x: number, z: number) {
+  return dimensions.findIndex((d) => Math.abs(x - d.cx) <= dimensionHalf + 2 && Math.abs(z - d.cz) <= dimensionHalf + 2)
+}

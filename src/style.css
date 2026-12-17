@@ -641,3 +641,13 @@ body:has(#sound-toggle:not(:checked)) .waves {
 #quest[hidden] {
   display: none;
 }
+
+#quest .rush {
+  margin-top: 6px;
+  color: #ffd84a;
+  font: 600 13px/1.2 'IBM Plex Mono', monospace;
+  letter-spacing: 0.08em;
+}
+#quest .rush[hidden] {
+  display: none;
+}
