@@ -48,6 +48,19 @@ const places = [
   { x: 11, z: 71, r: 4, hint: 'E · Look at the pond', msg: 'A single duck watches you. It does not blink. You decide not to ask what it knows.' },
 ]
 
+// Episode references. Press E at each one. Zone -1 is the town, 0..2 are the dimensions.
+type Egg = { zone: number; dx: number; dz: number; shape: 'ball' | 'box' | 'cone' | 'ring'; color: string; name: string; msg: string }
+const eggs: Egg[] = [
+  { zone: -1, dx: 92, dz: 49, shape: 'ball', color: '#f08ab0', name: 'Plumbus', msg: 'A plumbus. Everyone has one at home. First you take the dinglebop, then you smooth it out with a bunch of schleem…' },
+  { zone: -1, dx: 110, dz: 49, shape: 'box', color: '#46c8f0', name: 'Meeseeks Box', msg: '“I’m Mr. Meeseeks! Look at me!” Press the button, make a wish. Keep it simple, like “take two strokes off my golf game”.' },
+  { zone: -1, dx: 120, dz: 46, shape: 'box', color: '#d8402a', name: 'Szechuan Sauce', msg: 'Szechuan dipping sauce, 1998. Rick would burn this whole town for it.' },
+  { zone: -1, dx: 122, dz: 40, shape: 'cone', color: '#f2d24a', name: 'Mr. Poopybutthole', msg: '“Ooh-wee! Hey, Morty!” Mr. Poopybutthole’s bench. He promises he is not a hallucination. Probably.' },
+  { zone: 0, dx: 9, dz: 30, shape: 'ring', color: '#9fe8ff', name: 'Council of Ricks', msg: 'The Council of Ricks table. Seven chairs for the Smartest Ricks. No Mortys allowed. That’s the point.' },
+  { zone: 1, dx: 9, dz: 30, shape: 'ball', color: '#d05a7a', name: 'Rick Potion #9', msg: 'Rick Potion #9. A flu cure that turned all of Earth into Cronenbergs. Rick: “Just pretend it never happened.”' },
+  { zone: 2, dx: -9, dz: 30, shape: 'cone', color: '#d86a24', name: 'Raising Gazorpazorp', msg: 'Raising Gazorpazorp. Morty Jr. grew up here in a week and was not at all how Morty hoped.' },
+]
+const eggKey = 'garage.eggs'
+
 // Rick's Rush: a sprint along the streets, through every ring before the clock runs out.
 const rushStart = { x: 86, z: 48 }
 const rushPoints = [
@@ -300,6 +313,34 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
     hooks.tell(`Rick’s Rush! Sprint through every ring in ${rushLimit} seconds. Go go go!`, 4)
   }
 
+  // ---- Episode references -------------------------------------------------------
+  const eggsFound = load(eggKey, eggs.length)
+  const eggSpots = eggs.map((e) => {
+    const d = e.zone < 0 ? undefined : dimensions[e.zone]
+    const x = (d ? d.cx : 0) + e.dx
+    const z = (d ? d.cz : 0) + e.dz
+    const g = new T.Group()
+    g.position.set(x, 0, z)
+    const base = new T.Mesh(new T.CylinderGeometry(0.7, 0.8, 0.5, 12), new T.MeshBasicMaterial({ color: '#46534a' }))
+    base.position.y = 0.25
+    g.add(base)
+    const geo =
+      e.shape === 'ball' ? new T.SphereGeometry(0.45, 14, 10)
+      : e.shape === 'box' ? new T.BoxGeometry(0.8, 0.8, 0.8)
+      : e.shape === 'cone' ? new T.ConeGeometry(0.4, 1, 10)
+      : new T.TorusGeometry(0.45, 0.14, 8, 18)
+    const prize = new T.Mesh(geo, new T.MeshBasicMaterial({ color: e.color }))
+    prize.position.y = 1.1
+    g.add(prize)
+    const sign = label(e.name, '#ffffff')
+    sign.scale.setScalar(0.7)
+    sign.position.y = 2.1
+    g.add(sign)
+    dynamic.add(g)
+    return { x, z, prize }
+  })
+  const atEgg = (player: Point) => eggs.findIndex((e, i) => dimensionAt(player.x, player.z) === e.zone && near(player, eggSpots[i], 2.6))
+
   let welcomed = seedsFound.size > 0
   let zone = -1
   function setZone(next: number) {
@@ -375,6 +416,7 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
         welcomed = true
         hooks.tell('Rick: “Morty! Twelve Mega Seeds, scattered all over town. Follow the glow. Don’t be a Jerry about it.”', 6.5)
       }
+      if (!reduced) for (const s of eggSpots) s.prize.rotation.y = time * 1.2
       // Rick's Rush.
       if (rush.on && playing) {
         const elapsed = time - rush.start
@@ -424,6 +466,8 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
     hint(player: Point) {
       for (const p of portals) if (near(player, p, 3.4)) return p.hint
       if (near(player, rushStart, 3.2)) return rush.on ? 'E · Stop the rush' : 'E · Start Rick’s Rush' + (best ? ` (record ${best.toFixed(1)} s)` : '')
+      const egg = atEgg(player)
+      if (egg >= 0) return 'E · ' + eggs[egg].name + (eggsFound.has(egg) ? '' : ' (new!)')
       if (near(player, pickleStatue, 5)) return 'E · Read the plaque'
       for (const p of places) if (near(player, p, p.r)) return p.hint
       return ''
@@ -435,6 +479,17 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
           endRush()
           hooks.tell('Rush stopped.', 2)
         } else startRush(time)
+        return 'info'
+      }
+      const egg = atEgg(player)
+      if (egg >= 0) {
+        if (eggsFound.has(egg)) hooks.tell(eggs[egg].msg, 6.5)
+        else {
+          eggsFound.add(egg)
+          save(eggKey, eggsFound)
+          hooks.cue(eggsFound.size === eggs.length ? 'claps' : 'tune', 0.6, 1.2)
+          hooks.tell(`References ${eggsFound.size}/${eggs.length} · ${eggs[egg].msg}`, 7)
+        }
         return 'info'
       }
       if (near(player, pickleStatue, 5)) {
@@ -452,6 +507,8 @@ export function openWorld(scene: T.Scene, hooks: Hooks) {
     arrival: homeArrival,
     reset() {
       seedsFound.clear()
+      eggsFound.clear()
+      save(eggKey, eggsFound)
       crystalsFound.clear()
       save(seedKey, seedsFound)
       save(crystalKey, crystalsFound)

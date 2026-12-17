@@ -193,9 +193,16 @@ export async function main(audio: Mixer) {
     if (playing && !touch.active) look(e.movementX, e.movementY)
   })
   function look(dx: number, dy: number) {
+    // Fast spins make Chromium report huge or bogus movement values. Drop the
+    // spikes and cap the rest so one event can never flip the view.
+    if (!Number.isFinite(dx) || !Number.isFinite(dy) || Math.abs(dx) > 600 || Math.abs(dy) > 600) return
+    dx = T.MathUtils.clamp(dx, -180, 180)
+    dy = T.MathUtils.clamp(dy, -180, 180)
     art.turn(dx, dy)
     yaw -= dx * 0.002
-    pitch = T.MathUtils.clamp(pitch - dy * 0.002, -1.54, 1.54)
+    if (yaw > Math.PI) yaw -= Math.PI * 2
+    else if (yaw < -Math.PI) yaw += Math.PI * 2
+    pitch = T.MathUtils.clamp(pitch - dy * 0.002, -1.5, 1.5)
   }
   function clear() {
     art.interrupt()
